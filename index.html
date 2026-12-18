@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FX Fee Calculator: what your bank keeps</title>
+<meta name="description" content="See how much currency-exchange fees cost your business every year, and what you'd keep with zero FX markup.">
+<meta name="theme-color" content="#f7f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111720" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tmolinaw-byte.github.io/blinka-fx-calculator/">
+<meta property="og:title" content="What are FX fees costing your business?">
+<meta property="og:description" content="Move two sliders and see what your bank keeps every year, every month, every day.">
+<meta property="og:image" content="https://tmolinaw-byte.github.io/blinka-fx-calculator/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect width='20' height='20' rx='6' fill='%232a4bd0'/%3E%3Cpath d='M5.5 7.5h9l-2.5-2.5M14.5 12.5h-9l2.5 2.5' stroke='%23fff' stroke-width='1.7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&display=swap" rel="stylesheet">
+<style>
+/* ---------- Tokens (measured from blinka.co) ---------- */
+:root{
+  --paper:#f7f7f4; --ink:#1c253a; --muted:#656975; --line:#dedfdc;
+  --accent:#2a4bd0; --accent-text:#2a4bd0; --accent-fill:#2a4bd0;
+  --surface:#fdfdfd; --surface-edge:#fff;
+  --loss:#c4442f; --loss-tint:rgba(196,68,47,.1); --on-loss:#fff;
+  --cell:rgba(28,37,58,.08); --track:rgba(28,37,58,.12); --chip:rgba(28,37,58,.05);
+  --shadow:0 1px 3px rgba(38,54,74,.03),0 18px 40px -20px rgba(38,54,74,.35);
+  --tile-sage:radial-gradient(at 12% 0,#fcfdf9 0,transparent 66%),linear-gradient(128deg,#eaf0ea 14%,#e0e9e4 63%,#cbdad3 100%);
+  --tile-mist:radial-gradient(at 88% 0,#fdfdfc 0,transparent 60%),linear-gradient(140deg,#f0f0ed 10%,#e7e7e3 60%,#dadbd6 100%);
+  --tile-blue:radial-gradient(at 15% 0,#fbfcff 0,transparent 62%),linear-gradient(130deg,#edf0f7 12%,#e3e8f3 60%,#d2d9ec 100%);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .11 0 0 0 0 .14 0 0 0 0 .23 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --font:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#111720; --ink:#e9ecef; --muted:#9aa3b2; --line:rgba(146,159,179,.18);
+    --accent-text:#93a6ff; --accent-fill:#5b78ff;
+    --surface:#18202b; --surface-edge:rgba(146,159,179,.14);
+    --loss:#ff7a66; --loss-tint:rgba(255,122,102,.13); --on-loss:#2a0d08;
+    --cell:rgba(233,236,239,.09); --track:rgba(146,159,179,.24); --chip:rgba(146,159,179,.1);
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 22px 44px -22px rgba(0,0,0,.7);
+    --tile-sage:radial-gradient(at 12% 0,rgba(160,200,180,.10) 0,transparent 60%),linear-gradient(128deg,#17201f 10%,#141c1d 60%,#121a1b 100%);
+    --tile-mist:radial-gradient(at 88% 0,rgba(255,255,255,.06) 0,transparent 60%),linear-gradient(140deg,#181e27 10%,#151b23 60%,#131820 100%);
+    --tile-blue:radial-gradient(at 15% 0,rgba(91,120,255,.14) 0,transparent 62%),linear-gradient(130deg,#161c2b 12%,#141a27 60%,#121723 100%);
+    --grain:none;
+  }
+}
+
+/* ---------- Base ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scrollbar-color:var(--track) transparent}
+body{margin:0;background:var(--paper) var(--grain);color:var(--ink);font:400 16px/1.5 var(--font);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;caret-color:var(--accent-text)}
+::selection{background:var(--accent-fill);color:#fff}
+h1,h2,p{margin:0}
+h1,h2{font-weight:450;text-wrap:balance}
+p{text-wrap:pretty}
+button,input{font:inherit;color:inherit}
+a{color:var(--accent-text);text-underline-offset:.2em}
+:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;border-radius:6px}
+.num,.amt,output{font-variant-numeric:tabular-nums}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.page{max-width:560px;margin:0 auto;padding:0 16px calc(32px + env(safe-area-inset-bottom))}
+
+/* ---------- Top bar ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:14px;font-weight:500;letter-spacing:-.01em}
+.brand svg{width:22px;height:22px;color:var(--accent-fill);flex:none}
+.lang{display:flex;padding:4px;border-radius:999px;background:var(--chip)}
+.lang button{min-width:44px;height:36px;border:0;border-radius:999px;background:none;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
+.lang button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(28,37,58,.12),0 4px 10px -6px rgba(28,37,58,.3)}
+
+/* ---------- Intro ---------- */
+.intro{padding:32px 0 22px}
+h1{font-size:clamp(34px,9.6vw,52px);line-height:1.04;letter-spacing:-.04em}
+.lede{margin-top:12px;font-size:15px;line-height:1.6;color:var(--muted);max-width:44ch}
+
+/* ---------- Tiles & cards ---------- */
+.tile{border-radius:20px;padding:10px;background:var(--tile-sage)}
+.tile.mist{background:var(--tile-mist)}
+.tile.blue{background:var(--tile-blue)}
+@media (prefers-color-scheme:dark){.tile{box-shadow:inset 0 0 0 1px var(--surface-edge)}}
+.card{background:var(--surface);border:1px solid var(--surface-edge);border-radius:16px;box-shadow:var(--shadow);padding:20px 18px}
+.card+.card{margin-top:10px}
+
+/* ---------- Inputs ---------- */
+.field+.field{margin-top:22px}
+label,.label{display:block;font-size:14px;font-weight:500;line-height:1.35}
+.label-sub{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.money{display:flex;align-items:baseline;gap:6px;margin-top:10px;padding:0 0 8px;border-bottom:1px solid var(--line);transition:border-color .2s}
+.money:focus-within{border-color:var(--accent-text)}
+.money .pre{font-size:22px;color:var(--muted);font-weight:450}
+.money input{flex:1;min-width:0;border:0;background:none;padding:0;font-size:34px;font-weight:450;letter-spacing:-.035em;font-variant-numeric:tabular-nums;outline:none}
+.money input::placeholder{color:var(--muted);opacity:.6}
+.cap{margin-top:6px;font-size:12.5px;color:var(--muted);min-height:0}
+.cap:empty{display:none}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:40px;margin:4px 0 0;background:none;cursor:pointer;--p:50%}
+input[type=range]:focus-visible{outline:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--accent-fill) var(--p),var(--track) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#fff;border:1px solid rgba(28,37,58,.14);box-shadow:0 1px 2px rgba(28,37,58,.2),0 6px 14px -6px rgba(28,37,58,.5);transition:transform .15s,box-shadow .15s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.1)}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--paper),0 0 0 6px var(--accent-text)}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:var(--track)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:var(--accent-fill)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:1px solid rgba(28,37,58,.14);box-shadow:0 1px 2px rgba(28,37,58,.2),0 6px 14px -6px rgba(28,37,58,.5)}
+input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px var(--paper),0 0 0 6px var(--accent-text)}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:2px}
+.chip{height:36px;border:1px solid var(--line);border-radius:999px;background:none;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.chip:hover{color:var(--ink);border-color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.row-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.row-head output{font-size:22px;font-weight:450;letter-spacing:-.03em;line-height:1.1}
+.hint{margin-top:2px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+details{border-top:1px solid var(--line);margin-top:20px}
+summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;list-style:none;cursor:pointer;font-size:14px;font-weight:500}
+summary::-webkit-details-marker{display:none}
+summary svg{width:16px;height:16px;flex:none;color:var(--muted);transition:transform .25s}
+details[open] summary svg{transform:rotate(180deg)}
+.adv .body{padding-bottom:4px}
+.pct{display:inline-flex;align-items:baseline;gap:4px;margin-top:8px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.pct:focus-within{border-color:var(--accent-text)}
+.pct input{width:4.5ch;border:0;background:none;padding:0;font-size:20px;font-weight:450;font-variant-numeric:tabular-nums;outline:none}
+.pct span{color:var(--muted)}
+
+/* ---------- Result receipt ---------- */
+.r-label{font-size:14px;font-weight:500;color:var(--muted)}
+.hero{margin-top:6px;font-size:clamp(38px,12.4vw,64px);font-weight:450;letter-spacing:-.045em;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cs{font-size:.5em;letter-spacing:-.01em;color:var(--muted);vertical-align:.62em;margin-right:.04em}
+.dc{font-size:.55em;color:var(--muted);letter-spacing:-.02em}
+.summary{margin-top:10px;font-size:15px;line-height:1.55;color:var(--muted)}
+.summary b{color:var(--ink);font-weight:500}
+.rows{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
+.rows li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rows li:last-child{border-bottom:0;padding-bottom:0}
+.rows .amt{font-size:17px;font-weight:450;letter-spacing:-.02em;white-space:nowrap}
+.rows .amt .cs,.bar-top .amt .cs{vertical-align:.3em;font-size:.65em}
+.rows .total .amt{font-size:22px}
+.rows .total span:first-child{font-weight:500}
+.rows .bl .amt{color:var(--accent-text)}
+.rows .bl .amt .cs,.rows .bl .amt .dc{color:inherit;opacity:.75}
+.live{gap:12px}
+.live .who{display:flex;align-items:center;gap:12px;min-width:0}
+.ico{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--loss-tint);color:var(--loss)}
+.ico svg{width:16px;height:16px}
+.live .t1{display:block;font-weight:500;line-height:1.3}
+.live .t2{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);line-height:1.3;margin-top:2px}
+.dot{position:relative;width:7px;height:7px;border-radius:50%;background:var(--loss);flex:none}
+.dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--loss);opacity:0;animation:ping 1.8s cubic-bezier(.16,1,.3,1) infinite}
+@keyframes ping{0%{transform:scale(.4);opacity:.8}100%{transform:scale(1.5);opacity:0}}
+.live .amt{color:var(--loss)}
+.live .amt .cs,.live .amt .dc{color:inherit;opacity:.7}
+.fine{margin-top:12px;font-size:12px;line-height:1.5;color:var(--muted)}
+
+/* ---------- Feature blocks ---------- */
+.feature{margin-top:56px}
+.f-title{margin-top:20px;font-size:clamp(24px,6.6vw,30px);line-height:1.12;letter-spacing:-.035em}
+.f-title b{font-weight:550}
+.f-title .loss{color:var(--loss)}
+.f-sub{margin-top:8px;font-size:15px;line-height:1.6;color:var(--muted)}
+.f-sub b{color:var(--ink);font-weight:500}
+
+/* calendar */
+.cal-head{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:500;margin-bottom:12px}
+.cal-head span:last-child{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:400;color:var(--muted)}
+.cal-head span:last-child::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--loss)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.wd{font-size:11px;font-weight:500;text-transform:uppercase;color:var(--muted);text-align:center;padding-bottom:2px}
+.day{position:relative;aspect-ratio:1;border-radius:8px;background:var(--cell);overflow:hidden;display:grid;place-items:center;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.day.blank{background:none}
+.day::before,.cell::before{content:"";position:absolute;inset:0;background:var(--loss);transform:scaleX(var(--f,0));transform-origin:left center;transition:transform .45s cubic-bezier(.16,1,.3,1) var(--dl,0ms)}
+.day span{position:relative;transition:color .3s var(--dl,0ms)}
+.day.on span{color:var(--on-loss);font-weight:500}
+
+/* 100 grid */
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.cell{position:relative;aspect-ratio:1;border-radius:4px;background:var(--cell);overflow:hidden}
+.cell::before{transform-origin:right center}
+.legend{display:flex;gap:16px;margin-top:14px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;background:var(--cell)}
+.legend i.l{background:var(--loss)}
+
+/* bars */
+.bar-block+.bar-block{margin-top:20px}
+.bar-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px}
+.bar-top .amt{font-size:17px;font-weight:450;letter-spacing:-.02em;white-space:nowrap}
+.bar{position:relative;height:14px;margin-top:8px;border-radius:99px;background:var(--cell);overflow:hidden}
+.bar i{position:absolute;inset:0;transform:scaleX(0);transform-origin:left center;transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.bar .k{background:var(--ink)}
+.bar .k.b{background:var(--accent-fill)}
+.bar .x{background:var(--loss)}
+.bar-note{margin-top:6px;font-size:12.5px;color:var(--loss);text-align:right;min-height:19px}
+
+/* ---------- CTA (their #book section) ---------- */
+.cta{margin:64px -16px 0;padding:48px 24px 40px;background:radial-gradient(120% 70% at 88% -10%,rgba(91,120,255,.3),transparent 60%),radial-gradient(90% 60% at 0 110%,rgba(91,120,255,.12),transparent 60%),#111720;color:#f7f7f4}
+@media (min-width:592px){.cta{margin:64px 0 0;border-radius:24px}}
+@media (prefers-color-scheme:dark){.cta{background:radial-gradient(120% 70% at 88% -10%,rgba(91,120,255,.32),transparent 60%),#0b0f16;box-shadow:inset 0 1px 0 var(--surface-edge),inset 0 -1px 0 var(--surface-edge)}}
+@media (prefers-color-scheme:dark) and (min-width:592px){.cta{box-shadow:inset 0 0 0 1px var(--surface-edge)}}
+.cta h2{font-size:clamp(34px,10vw,48px);line-height:1.04;letter-spacing:-.04em}
+.cta h2 .num{white-space:nowrap}
+.cta p{margin-top:14px;font-size:15px;line-height:1.6;color:rgba(233,236,239,.78);max-width:42ch}
+.actions{display:flex;flex-direction:column;gap:10px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;border:1px solid transparent;font-size:15px;font-weight:500;text-decoration:none;cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
+.btn:active{transform:scale(.98)}
+.btn svg{width:16px;height:16px;transition:transform .2s}
+.btn.primary{background:#2a4bd0;color:#fff}
+.btn.primary:hover{background:#3356e0}
+.btn.primary:hover svg{transform:translateX(3px)}
+.btn.ghost{background:rgba(115,130,150,.1);border-color:rgba(146,159,179,.28);color:#e9ecef}
+.btn.ghost:hover{border-color:rgba(146,159,179,.5)}
+.cta :focus-visible{outline-color:#93a6ff}
+.cta .note{margin-top:20px;font-size:12px;color:rgba(233,236,239,.6)}
+
+/* ---------- How + footer ---------- */
+.how{margin-top:40px}
+.how .body{padding:0 0 8px;font-size:14px;line-height:1.6;color:var(--muted)}
+.how .formula{padding:12px 14px;border-radius:12px;background:var(--chip);color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+.how ul{margin:12px 0 0;padding-left:18px}
+.how li+li{margin-top:6px}
+.indie{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;padding:12px 18px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:14px;font-weight:500;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.16,1,.3,1);white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (min-width:640px){
+  .intro{padding:64px 0 32px}
+  .tile{padding:14px}
+  .card{padding:24px}
+  .actions{flex-direction:row}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <span class="brand"><svg viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="6" fill="currentColor"/><path d="M5.5 7.5h9l-2.5-2.5M14.5 12.5h-9l2.5 2.5" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="brand">FX Fee Calculator</span></span>
+    <div class="lang" role="group" data-i18n-aria="langLabel" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="es" aria-pressed="false">ES</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1 data-i18n="h1">What your bank keeps.</h1>
+      <p class="lede" data-i18n="lede"></p>
+    </section>
+
+    <section class="tile" aria-labelledby="inputs-title">
+      <h2 id="inputs-title" class="sr" data-i18n="inputsTitle">Your numbers</h2>
+      <div class="card">
+        <h2 class="r-label" id="heroLabel" data-i18n="heroLabel">Lost to FX fees every year</h2>
+        <p class="hero" id="hero" aria-hidden="true"></p>
+        <p class="summary" id="summary"></p>
+        <p class="sr" id="announce" aria-live="polite"></p>
+      </div>
+
+      <div class="card">
+        <div class="field">
+          <label for="volume" data-i18n="volumeLabel">How much USD do you convert a year?</label>
+          <div class="money">
+            <span class="pre" id="volPre" aria-hidden="true">$</span>
+            <input id="volume" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" spellcheck="false" aria-describedby="volCap">
+          </div>
+          <p class="cap" id="volCap" aria-live="polite"></p>
+          <input id="volRange" type="range" min="0" max="1000" step="1" data-i18n-aria="volumeRange">
+          <div class="chips" role="group" data-i18n-aria="chipsLabel" id="chips"></div>
+        </div>
+        <div class="field">
+          <div class="row-head">
+            <label for="fee"><span data-i18n="feeLabel">What you pay today</span><span class="label-sub" data-i18n="feeLabelSub">(typical bank or transfer provider)</span></label>
+            <output id="feeOut" for="fee" class="num">4.5%</output>
+          </div>
+          <input id="fee" type="range" min="0.5" max="7" step="0.1" value="4.5" aria-describedby="feeHint">
+          <p class="hint" id="feeHint" data-i18n="feeHint"></p>
+        </div>
+        <details class="adv">
+          <summary><span data-i18n="advTitle">Advanced assumptions</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <div class="body">
+            <label for="blinka" data-i18n="blinkaLabel">Markup with Blinka</label>
+            <span class="pct"><input id="blinka" type="text" inputmode="decimal" autocomplete="off" value="0" aria-describedby="blinkaNote"><span aria-hidden="true">%</span></span>
+            <p class="hint" id="blinkaNote" data-i18n="blinkaNote"></p>
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2 class="r-label" data-i18n="rowsTitle">How it adds up</h2>
+        <ul class="rows">
+          <li class="live" aria-hidden="true">
+            <span class="who"><span class="ico"><svg viewBox="0 0 16 16"><path d="M5 11l6-6M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span><span class="t1" id="liveT1"></span><span class="t2"><span class="dot"></span><span id="liveT2"></span></span></span></span>
+            <span class="amt" id="tick"></span>
+          </li>
+          <li><span data-i18n="rowMonth">Every month</span><span class="amt" id="rMonth"></span></li>
+          <li><span data-i18n="rowWeek">Every week</span><span class="amt" id="rWeek"></span></li>
+          <li><span data-i18n="rowDay">Every day</span><span class="amt" id="rDay"></span></li>
+          <li class="total"><span data-i18n="row5">Over 5 years*</span><span class="amt" id="r5"></span></li>
+          <li class="bl"><span data-i18n="rowBl">With Blinka, per year</span><span class="amt" id="rBl"></span></li>
+        </ul>
+        <p class="fine" data-i18n="fiveFoot">*Simple sum, no compounding.</p>
+      </div>
+    </section>
+
+    <section class="feature" aria-labelledby="calTitle">
+      <div class="tile mist" data-reveal="cal">
+        <div class="card" aria-hidden="true">
+          <div class="cal-head"><span id="calMonth"></span><span id="calLegend"></span></div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+      </div>
+      <h2 class="f-title" id="calTitle"></h2>
+      <p class="f-sub" id="calSub"></p>
+      <p class="fine" data-i18n="calFoot"></p>
+    </section>
+
+    <section class="feature" aria-labelledby="gridTitle">
+      <div class="tile" data-reveal="grid">
+        <div class="card">
+          <div class="grid" id="grid" role="img"></div>
+          <div class="legend" aria-hidden="true"><span><i></i><span data-i18n="legendKept">Arrives</span></span><span><i class="l"></i><span data-i18n="legendLost">Lost to fees</span></span></div>
+        </div>
+      </div>
+      <h2 class="f-title" id="gridTitle"></h2>
+      <p class="f-sub" id="transfer"></p>
+    </section>
+
+    <section class="feature" aria-labelledby="barsTitle">
+      <div class="tile blue">
+        <div class="card">
+          <div class="bar-block">
+            <div class="bar-top"><span data-i18n="barCur">With your current provider</span><span class="amt" id="keptCur"></span></div>
+            <div class="bar" aria-hidden="true"><i class="k" id="barCurK"></i><i class="x" id="barCurX"></i></div>
+            <p class="bar-note" id="barCurNote"></p>
+          </div>
+          <div class="bar-block">
+            <div class="bar-top"><span data-i18n="barBl">With Blinka</span><span class="amt" id="keptBl"></span></div>
+            <div class="bar" aria-hidden="true"><i class="k b" id="barBlK"></i><i class="x" id="barBlX"></i></div>
+            <p class="bar-note" id="barBlNote"></p>
+          </div>
+        </div>
+      </div>
+      <h2 class="f-title" id="barsTitle"></h2>
+      <p class="f-sub" data-i18n="barsSub"></p>
+    </section>
+
+    <section class="cta" aria-labelledby="ctaTitle">
+      <h2 id="ctaTitle"></h2>
+      <p data-i18n="ctaBody"></p>
+      <div class="actions">
+        <a class="btn primary" id="ctaBtn" href="https://blinka.co/#book" target="_blank" rel="noopener"><span data-i18n="ctaBtn">Get started with Blinka</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <button type="button" class="btn ghost" id="share"><span data-i18n="shareBtn">Share my result</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.5M5 5l3-3 3 3M3 9v3.5A1.5 1.5 0 0 0 4.5 14h7a1.5 1.5 0 0 0 1.5-1.5V9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <p class="note" data-i18n="blinkaNote"></p>
+    </section>
+
+    <details class="how">
+      <summary><span data-i18n="howTitle">How this is calculated</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+      <div class="body">
+        <p class="formula" data-i18n="howFormula"></p>
+        <ul>
+          <li data-i18n="how1"></li>
+          <li data-i18n="how2"></li>
+          <li data-i18n="how3"></li>
+          <li data-i18n="how4"></li>
+          <li data-i18n="how5"></li>
+        </ul>
+      </div>
+    </details>
+  </main>
+
+  <p class="indie" data-i18n="indie">Independent draft by Tommy Molina. Not an official Blinka product.</p>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="text-align:center;padding:16px">This calculator needs JavaScript. / Esta calculadora necesita JavaScript.</p></noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     EDIT HERE: defaults and settings
+     ========================================================= */
+  var CONFIG = {
+    volume: 100000,        // default yearly USD converted
+    fee: 4.5,              // default fee paid today (%)
+    blinka: 0,             // default Blinka markup (%)
+    volumeMin: 1000,
+    volumeMax: 1000000,
+    chips: [25000, 100000, 500000, 1000000],
+    exampleTransfer: 10000,
+    ctaUrl: 'https://blinka.co/#book',
+    defaultLang: 'en'
+  };
+
+  /* =========================================================
+     EDIT HERE: all copy. {placeholders} are filled in by code.
+     ========================================================= */
+  var STRINGS = {
+    en: {
+      docTitle: 'FX Fee Calculator: what your bank keeps',
+      metaDesc: "See how much currency-exchange fees cost your business every year, and what you'd keep with zero FX markup.",
+      appName: 'FX Fee Calculator',
+      brand: 'FX Fee Calculator',
+      langLabel: 'Language',
+      h1: 'What your bank keeps.',
+      lede: "See what currency-exchange fees take from your business, and what you'd keep with zero FX markup.",
+      inputsTitle: 'Your numbers',
+      volumeLabel: 'How much USD do you convert a year?',
+      volumeRange: 'Yearly amount',
+      chipsLabel: 'Quick amounts',
+      currencyPrefix: '$',
+      chipPrefix: '$',
+      capHint: 'This estimate goes up to {max} a year.',
+      feeLabel: 'What you pay today',
+      feeLabelSub: '(typical bank or transfer provider)',
+      feeHint: 'Blinka cites 4 to 5% as what founders typically pay.',
+      advTitle: 'Advanced assumptions',
+      blinkaLabel: 'Markup with Blinka',
+      blinkaNote: 'Blinka states zero FX markup. Other fees may apply; check their pricing.',
+      heroLabel: 'Lost to FX fees every year',
+      summary: 'At <b>{volume}</b> a year, a <b>{fee}</b> fee costs you <b>{yearly}</b>. That’s about <b>{monthly}</b> every month.',
+      summaryBl: 'At <b>{volume}</b> a year, paying <b>{fee}</b> instead of <b>{bl}</b> costs you <b>{yearly}</b>. That’s about <b>{monthly}</b> every month.',
+      summaryZero: 'With these numbers, you’re not losing anything to FX markup.',
+      summaryEmpty: 'Enter an amount to see your estimate.',
+      liveT1: 'Since you opened this page',
+      liveT2: 'Live · {hour} every hour',
+      liveT1Static: 'Every hour',
+      liveT2Static: 'Estimated, around the clock',
+      rowsTitle: 'How it adds up',
+      rowMonth: 'Every month',
+      rowWeek: 'Every week',
+      rowDay: 'Every day',
+      row5: 'Over 5 years*',
+      rowBl: 'With Blinka, per year',
+      fiveFoot: '*Simple sum, no compounding.',
+      calTitle: 'Your first <b class="loss">{days}</b> of revenue each year go to fees.',
+      calTitleSmall: 'Part of your first day of revenue each year goes to fees.',
+      calTitleZero: 'None of your revenue days go to FX markup.',
+      calSub: 'Everything you convert from <b>{start}</b> to <b>{end}</b>, gone.',
+      calSubSmall: 'About <b>{hours} hours</b> of revenue, every single year.',
+      calSubZero: 'Every day of the year is yours.',
+      calLegend: 'Lost to fees',
+      calFoot: 'Assuming you convert evenly through the year.',
+      day: 'day', days: 'days',
+      gridTitle: '<b class="loss">{per100}</b> of every {hundred} never arrives.',
+      gridTitleZero: 'All of every {hundred} arrives.',
+      gridAria: '{n} of 100 squares are lost to fees',
+      legendKept: 'Arrives',
+      legendLost: 'Lost to fees',
+      transfer: 'On a <b>{amount}</b> transfer, <b>{lost}</b> disappears before it lands.',
+      barsTitle: 'What you keep from {volume}.',
+      barsSub: 'Same money in. One provider takes a cut on the way.',
+      barCur: 'With your current provider',
+      barBl: 'With Blinka',
+      barLost: '−{amount} lost',
+      ctaTitle: 'Keep the <span class="num">{yearly}</span>.',
+      ctaTitleZero: 'Move money without the markup.',
+      ctaBody: 'Blinka says it gives founders outside the US a US business account, cards and global payments, with zero FX markup.',
+      ctaBtn: 'Get started with Blinka',
+      shareBtn: 'Share my result',
+      shareTitle: 'FX Fee Calculator',
+      shareText: 'FX fees cost my business about {yearly} a year. See what they cost you:',
+      shareTextZero: 'See what FX fees cost your business:',
+      copied: 'Copied. Paste it anywhere.',
+      copyFail: 'Couldn’t copy. Try again.',
+      howTitle: 'How this is calculated',
+      howFormula: 'Lost per year = amount × (your fee − Blinka markup) ÷ 100',
+      how1: 'Per month = per year ÷ 12. Per week = per year ÷ 52. Per day = per year ÷ 365.',
+      how2: '5 years = per year × 5. A simple sum, with no compounding or growth.',
+      how3: 'Days of revenue = 365 × (your fee − Blinka markup) ÷ 100, assuming you convert evenly through the year.',
+      how4: 'The 4.5% default is an assumption based on Blinka’s own published figure (they cite 4 to 5%). Real fees vary by provider and amount.',
+      how5: 'This is an estimate, not financial advice. It doesn’t include other costs such as incorporation, account or wire fees.',
+      indie: 'Independent draft by Tommy Molina. Not an official Blinka product.'
+    },
+    es: {
+      docTitle: 'Calculadora de comisiones FX: lo que tu banco se queda',
+      metaDesc: 'Mira cuánto te cuestan las comisiones de cambio cada año y cuánto conservarías sin margen cambiario.',
+      appName: 'Calculadora de comisiones FX',
+      brand: 'Calculadora FX',
+      langLabel: 'Idioma',
+      h1: 'Lo que tu banco se queda.',
+      lede: 'Mira cuánto le quitan las comisiones de cambio a tu negocio, y cuánto conservarías sin margen cambiario.',
+      inputsTitle: 'Tus números',
+      volumeLabel: '¿Cuántos dólares conviertes al año?',
+      volumeRange: 'Monto anual',
+      chipsLabel: 'Montos rápidos',
+      currencyPrefix: 'US$',
+      chipPrefix: '',
+      capHint: 'Este estimado llega hasta {max} al año.',
+      feeLabel: 'Lo que pagas hoy',
+      feeLabelSub: '(banco o proveedor de transferencias típico)',
+      feeHint: 'Blinka cita entre 4 % y 5 % como lo que suelen pagar los fundadores.',
+      advTitle: 'Supuestos avanzados',
+      blinkaLabel: 'Margen con Blinka',
+      blinkaNote: 'Blinka declara cero margen cambiario. Pueden aplicar otros cargos; revisa sus precios.',
+      heroLabel: 'Lo que pierdes en comisiones cada año',
+      summary: 'Con <b>{volume}</b> al año, una comisión del <b>{fee}</b> te cuesta <b>{yearly}</b>. Son unos <b>{monthly}</b> cada mes.',
+      summaryBl: 'Con <b>{volume}</b> al año, pagar <b>{fee}</b> en vez de <b>{bl}</b> te cuesta <b>{yearly}</b>. Son unos <b>{monthly}</b> cada mes.',
+      summaryZero: 'Con estos números no pierdes nada en margen cambiario.',
+      summaryEmpty: 'Ingresa un monto para ver tu estimado.',
+      liveT1: 'Desde que abriste esta página',
+      liveT2: 'En vivo · {hour} cada hora',
+      liveT1Static: 'Cada hora',
+      liveT2Static: 'Estimado, día y noche',
+      rowsTitle: 'Así se acumula',
+      rowMonth: 'Cada mes',
+      rowWeek: 'Cada semana',
+      rowDay: 'Cada día',
+      row5: 'En 5 años*',
+      rowBl: 'Con Blinka, al año',
+      fiveFoot: '*Suma simple, sin interés compuesto.',
+      calTitle: 'Tus primeros <b class="loss">{days}</b> de ingresos del año se van en comisiones.',
+      calTitleSmall: 'Parte de tu primer día de ingresos del año se va en comisiones.',
+      calTitleZero: 'Ningún día de tus ingresos se va en margen cambiario.',
+      calSub: 'Todo lo que conviertes del <b>{start}</b> al <b>{end}</b>, perdido.',
+      calSubSmall: 'Unas <b>{hours} horas</b> de ingresos, todos los años.',
+      calSubZero: 'Cada día del año es tuyo.',
+      calLegend: 'Se va en comisiones',
+      calFoot: 'Suponiendo que conviertes de forma pareja durante el año.',
+      day: 'día', days: 'días',
+      gridTitle: '<b class="loss">{per100}</b> de cada {hundred} nunca llegan.',
+      gridTitleZero: 'Cada {hundred} llega completo.',
+      gridAria: '{n} de 100 cuadros se pierden en comisiones',
+      legendKept: 'Llega',
+      legendLost: 'Se va en comisiones',
+      transfer: 'En una transferencia de <b>{amount}</b>, <b>{lost}</b> desaparecen antes de llegar.',
+      barsTitle: 'Lo que conservas de {volume}.',
+      barsSub: 'Entra la misma plata. Un proveedor se queda con una parte en el camino.',
+      barCur: 'Con tu proveedor actual',
+      barBl: 'Con Blinka',
+      barLost: '−{amount} perdidos',
+      ctaTitle: 'Quédate con los <span class="num">{yearly}</span>.',
+      ctaTitleZero: 'Mueve tu dinero sin margen.',
+      ctaBody: 'Blinka dice que les da a fundadores fuera de EE. UU. una cuenta empresarial en EE. UU., tarjetas y pagos globales, sin margen cambiario.',
+      ctaBtn: 'Empieza con Blinka',
+      shareBtn: 'Compartir mi resultado',
+      shareTitle: 'Calculadora de comisiones FX',
+      shareText: 'Las comisiones de cambio le cuestan a mi negocio unos {yearly} al año. Mira cuánto te cuestan a ti:',
+      shareTextZero: 'Mira cuánto le cuestan las comisiones de cambio a tu negocio:',
+      copied: 'Copiado. Pégalo donde quieras.',
+      copyFail: 'No se pudo copiar. Intenta de nuevo.',
+      howTitle: 'Cómo se calcula',
+      howFormula: 'Pérdida anual = monto × (tu comisión − margen de Blinka) ÷ 100',
+      how1: 'Por mes = anual ÷ 12. Por semana = anual ÷ 52. Por día = anual ÷ 365.',
+      how2: '5 años = anual × 5. Suma simple, sin interés compuesto ni crecimiento.',
+      how3: 'Días de ingresos = 365 × (tu comisión − margen de Blinka) ÷ 100, suponiendo que conviertes de forma pareja durante el año.',
+      how4: 'El 4,5 % por defecto es un supuesto basado en la cifra que publica Blinka (citan entre 4 % y 5 %). Las comisiones reales varían según el proveedor y el monto.',
+      how5: 'Es un estimado, no asesoría financiera. No incluye otros costos como constitución de la empresa, cuentas o transferencias.',
+      indie: 'Borrador independiente hecho por Tommy Molina. No es un producto oficial de Blinka.'
+    }
+  };
+
+  var LOCALES = { en: 'en-US', es: 'es-CO' };
+
+  /* ---------- helpers ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  var reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var state = { volume: CONFIG.volume, fee: CONFIG.fee, bl: CONFIG.blinka, empty: false, lang: CONFIG.defaultLang };
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function clamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
+  function L() { return STRINGS[state.lang]; }
+  function t(key, vars) {
+    return String(L()[key]).replace(/\{(\w+)\}/g, function (_, k) { return vars && vars[k] != null ? vars[k] : ''; });
+  }
+
+  var nfCache = {};
+  function nf(o) {
+    var k = state.lang + JSON.stringify(o);
+    return nfCache[k] || (nfCache[k] = new Intl.NumberFormat(LOCALES[state.lang], o));
+  }
+  function cur(d) { return { style: 'currency', currency: 'USD', minimumFractionDigits: d, maximumFractionDigits: d }; }
+  function money(n, d) { return nf(cur(d || 0)).format(n); }
+  function group(n) { return nf({ maximumFractionDigits: 0 }).format(n); }
+  function pct(n, minD) { return nf({ style: 'percent', minimumFractionDigits: minD || 0, maximumFractionDigits: 2 }).format(n / 100); }
+  // Big-number style: muted currency sign and muted cents (like blinka.co's balances)
+  function moneyHTML(n, d, mutedTail) {
+    var h = '', tail = '';
+    nf(cur(d == null ? 2 : d)).formatToParts(n).forEach(function (p) {
+      if (p.type === 'currency') h += '<span class="cs">' + p.value + '</span>';
+      else if (p.type === 'literal' && /\s/.test(p.value)) h += '<span class="cs"> </span>';
+      else if (p.type === 'decimal') tail += p.value;
+      else if (p.type === 'fraction') {
+        if (mutedTail) { h += tail + p.value.slice(0, 2); tail = p.value.slice(2); }
+        else tail += p.value;
+      } else h += p.value;
+    });
+    return h + (tail ? '<span class="dc">' + tail + '</span>' : '');
+  }
+  function neg(n, html) { return (n > 0.004 ? '−' : '') + html; }
+
+  /* ---------- the math ---------- */
+  function calc(v, fee, bl) {
+    v = isFinite(v) && v > 0 ? Math.min(v, CONFIG.volumeMax) : 0;
+    fee = isFinite(fee) && fee > 0 ? fee : 0;
+    bl = isFinite(bl) && bl > 0 ? bl : 0;
+    var net = Math.max(0, fee - bl);
+    var yearly = v * net / 100;
+    return {
+      v: v, fee: fee, bl: bl, net: net, yearly: yearly,
+      monthly: yearly / 12, weekly: yearly / 52, daily: yearly / 365, hourly: yearly / 8760,
+      fiveYear: yearly * 5, perSecond: yearly / 31536000,
+      perTransfer: CONFIG.exampleTransfer * net / 100,
+      feeDays: 365 * net / 100,
+      blCost: v * bl / 100,
+      keptCur: Math.max(0, v * (1 - fee / 100)),
+      keptBl: Math.max(0, v * (1 - bl / 100))
+    };
+  }
+
+  /* ---------- elements ---------- */
+  var volInput = $('volume'), volRange = $('volRange'), feeInput = $('fee'), blInput = $('blinka');
+  var chipsEl = $('chips'), heroEl = $('hero'), tickEl = $('tick');
+  var dayCells = [], gridCells = [];
+  var revealed = { cal: reduced, grid: reduced }, revealing = { cal: false, grid: false };
+
+  // log-scale slider: 0..1000 -> 1,000..1,000,000
+  var LOGR = Math.log(CONFIG.volumeMax / CONFIG.volumeMin);
+  function pos2vol(p) {
+    var v = CONFIG.volumeMin * Math.exp(LOGR * p / 1000);
+    var s = v < 10000 ? 500 : v < 100000 ? 1000 : v < 500000 ? 5000 : 10000;
+    return clamp(Math.round(v / s) * s, CONFIG.volumeMin, CONFIG.volumeMax);
+  }
+  function vol2pos(v) { return v <= CONFIG.volumeMin ? 0 : clamp(Math.round(1000 * Math.log(v / CONFIG.volumeMin) / LOGR), 0, 1000); }
+  var rangeDriven = false;
+  function syncRange() {
+    if (!rangeDriven) volRange.value = vol2pos(state.empty ? 0 : state.volume);
+    volRange.style.setProperty('--p', (volRange.value / 10) + '%');
+    volRange.setAttribute('aria-valuetext', money(state.empty ? 0 : state.volume));
+  }
+
+  /* ---------- number tweens + live ticker (one rAF loop) ---------- */
+  var tweens = [];
+  function tween(el, to, fmt) {
+    var s = el._tw;
+    if (!s) { s = el._tw = { cur: 0 }; tweens.push(el); }
+    s.fmt = fmt;
+    if (reduced) { s.cur = to; s.done = true; el.innerHTML = fmt(to); return; }
+    s.from = s.cur; s.to = to; s.t0 = performance.now(); s.done = false;
+  }
+  var tickAcc = 0, tickRate = 0, last = performance.now(), lastPaint = 0;
+  function loop(now) {
+    var dt = (now - last) / 1000; last = now;
+    if (dt > 0) tickAcc += tickRate * dt;
+    if (now - lastPaint > 60) { tickEl.innerHTML = neg(tickAcc, reduced ? moneyHTML(tickAcc, 2) : moneyHTML(tickAcc, 4, true)); lastPaint = now; }
+    for (var i = 0; i < tweens.length; i++) {
+      var el = tweens[i], s = el._tw;
+      if (s.done) continue;
+      var k = Math.min(1, (now - s.t0) / 650);
+      var e = k === 1 ? 1 : 1 - Math.pow(2, -10 * k);
+      s.cur = s.from + (s.to - s.from) * e;
+      el.innerHTML = s.fmt(s.cur);
+      if (k === 1) s.done = true;
+    }
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- calendar + grid ---------- */
+  function buildCalendar() {
+    var loc = LOCALES[state.lang], now = new Date();
+    var Y = now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1;
+    var mondayFirst = state.lang === 'es';
+    var title = new Intl.DateTimeFormat(loc, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(Y, 0, 1)));
+    $('calMonth').textContent = title.charAt(0).toUpperCase() + title.slice(1);
+    $('calLegend').textContent = L().calLegend;
+    var wd = new Intl.DateTimeFormat(loc, { weekday: 'narrow', timeZone: 'UTC' }), html = '', i;
+    for (i = 0; i < 7; i++) html += '<span class="wd">' + wd.format(new Date(Date.UTC(2023, 0, 1 + (mondayFirst ? (i + 1) % 7 : i)))) + '</span>';
+    var first = new Date(Date.UTC(Y, 0, 1)).getUTCDay(), lead = mondayFirst ? (first + 6) % 7 : first;
+    for (i = 0; i < lead; i++) html += '<span class="day blank"></span>';
+    for (i = 1; i <= 31; i++) html += '<span class="day"><span>' + i + '</span></span>';
+    $('calGrid').innerHTML = html;
+    dayCells = [].slice.call($('calGrid').querySelectorAll('.day:not(.blank)'));
+  }
+  function buildGrid() {
+    var html = '';
+    for (var i = 0; i < 100; i++) html += '<span class="cell"></span>';
+    $('grid').innerHTML = html;
+    gridCells = [].slice.call($('grid').children);
+  }
+  function paint(cells, fracOf, key, delayOf) {
+    cells.forEach(function (c, i) {
+      var f = revealed[key] ? fracOf(i) : 0;
+      c.style.setProperty('--f', f.toFixed(3));
+      c.style.setProperty('--dl', (revealing[key] ? delayOf(i) : 0) + 'ms');
+      c.classList.toggle('on', f >= 0.6);
+    });
+  }
+
+  /* ---------- render ---------- */
+  var annTimer;
+  function render() {
+    var r = calc(state.empty ? 0 : state.volume, state.fee, state.bl);
+    var vars = {
+      volume: money(r.v), fee: pct(r.fee), bl: pct(r.bl, 0),
+      yearly: money(r.yearly), monthly: money(r.monthly)
+    };
+
+    // inputs
+    $('feeOut').textContent = pct(state.fee);
+    feeInput.style.setProperty('--p', ((state.fee - 0.5) / 6.5 * 100) + '%');
+    feeInput.setAttribute('aria-valuetext', pct(state.fee));
+    syncRange();
+    [].forEach.call(chipsEl.children, function (c) { c.setAttribute('aria-pressed', String(!state.empty && +c.dataset.v === state.volume)); });
+
+    // hero + summary
+    tween(heroEl, r.yearly, function (n) { return moneyHTML(n, 2); });
+    var sum = r.v === 0 ? t('summaryEmpty') : r.yearly <= 0 ? t('summaryZero') : t(r.bl > 0 ? 'summaryBl' : 'summary', vars);
+    $('summary').innerHTML = sum;
+    clearTimeout(annTimer);
+    annTimer = setTimeout(function () {
+      $('announce').textContent = (r.yearly > 0 ? L().heroLabel + ': ' + money(r.yearly, 2) + '. ' : '') + $('summary').textContent;
+    }, 600);
+
+    // statement rows
+    var negFmt = function (n) { return neg(n, moneyHTML(n, 2)); };
+    tween($('rMonth'), r.monthly, negFmt);
+    tween($('rWeek'), r.weekly, negFmt);
+    tween($('rDay'), r.daily, negFmt);
+    tween($('r5'), r.fiveYear, negFmt);
+    $('rBl').innerHTML = moneyHTML(r.blCost, 2);
+
+    // live ticker (static per-hour figure when motion is reduced)
+    tickRate = reduced ? 0 : r.perSecond;
+    if (reduced) {
+      $('liveT1').textContent = L().liveT1Static;
+      $('liveT2').textContent = L().liveT2Static;
+      tickAcc = r.hourly;
+    } else {
+      $('liveT1').textContent = L().liveT1;
+      $('liveT2').textContent = t('liveT2', { hour: money(r.hourly, 2) });
+    }
+
+    // calendar
+    var d = r.feeDays, dfmt = new Intl.DateTimeFormat(LOCALES[state.lang], { month: 'long', day: 'numeric', timeZone: 'UTC' });
+    if (r.yearly <= 0) {
+      $('calTitle').innerHTML = t('calTitleZero');
+      $('calSub').innerHTML = t('calSubZero');
+    } else if (d < 1) {
+      $('calTitle').innerHTML = t('calTitleSmall');
+      $('calSub').innerHTML = t('calSubSmall', { hours: nf({ maximumFractionDigits: 1 }).format(d * 24) });
+    } else {
+      var whole = Math.floor(d);
+      $('calTitle').innerHTML = t('calTitle', { days: whole + ' ' + (whole === 1 ? L().day : L().days) });
+      $('calSub').innerHTML = t('calSub', { start: dfmt.format(new Date(Date.UTC(2027, 0, 1))), end: dfmt.format(new Date(Date.UTC(2027, 0, whole))) });
+    }
+    var dd = r.yearly > 0 ? d : 0;
+    paint(dayCells, function (i) { return clamp(dd - i, 0, 1); }, 'cal', function (i) { return i * 28; });
+
+    // 100 grid (lost share fills from the end)
+    var lost = r.yearly > 0 ? r.net : 0, startAt = 100 - lost;
+    paint(gridCells, function (i) { return clamp(i + 1 - startAt, 0, 1); }, 'grid', function (i) { return (99 - i) * 70; });
+    $('grid').setAttribute('aria-label', t('gridAria', { n: nf({ maximumFractionDigits: 2 }).format(lost) }));
+    var hundred = money(100);
+    $('gridTitle').innerHTML = lost > 0 ? t('gridTitle', { per100: money(lost, 2), hundred: hundred }) : t('gridTitleZero', { hundred: hundred });
+    $('transfer').innerHTML = t('transfer', { amount: money(CONFIG.exampleTransfer), lost: money(r.perTransfer) });
+
+    // two bars
+    var fCur = r.v ? r.fee : 0, fBl = r.v ? Math.min(r.bl, 100) : 0;
+    $('barsTitle').textContent = t('barsTitle', { volume: money(r.v) });
+    $('keptCur').innerHTML = moneyHTML(r.keptCur, 0);
+    $('keptBl').innerHTML = moneyHTML(r.keptBl, 0);
+    var kCur = r.v ? (100 - fCur) / 100 : 0, kBl = r.v ? (100 - fBl) / 100 : 0;
+    $('barCurK').style.transform = 'scaleX(' + kCur + ')';
+    $('barCurX').style.transform = 'translateX(' + (kCur * 100) + '%) scaleX(' + (fCur / 100) + ')';
+    $('barBlK').style.transform = 'scaleX(' + kBl + ')';
+    $('barBlX').style.transform = 'translateX(' + (kBl * 100) + '%) scaleX(' + (fBl / 100) + ')';
+    $('barCurNote').textContent = r.v && r.fee > 0 ? t('barLost', { amount: money(r.v * r.fee / 100) }) : '';
+    $('barBlNote').textContent = r.v && r.bl > 0 ? t('barLost', { amount: money(r.blCost) }) : '';
+
+    // CTA
+    $('ctaTitle').innerHTML = r.yearly > 0 ? t('ctaTitle', { yearly: money(r.yearly) }) : t('ctaTitleZero');
+  }
+
+  /* ---------- language ---------- */
+  function applyLang(lang) {
+    state.lang = STRINGS[lang] ? lang : 'en';
+    var S = L();
+    document.documentElement.lang = state.lang;
+    document.title = S.docTitle;
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute('content', S.metaDesc);
+    [].forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = S[el.getAttribute('data-i18n')]; });
+    [].forEach.call(document.querySelectorAll('[data-i18n-aria]'), function (el) { el.setAttribute('aria-label', S[el.getAttribute('data-i18n-aria')]); });
+    [].forEach.call(document.querySelectorAll('[data-lang]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === state.lang)); });
+    $('volPre').textContent = S.currencyPrefix;
+    var compact = nf({ notation: 'compact', maximumFractionDigits: 0 });
+    [].forEach.call(chipsEl.children, function (c) {
+      var v = +c.dataset.v;
+      c.textContent = S.chipPrefix + compact.format(v);
+      c.setAttribute('aria-label', money(v));
+    });
+    if (!state.empty) volInput.value = group(state.volume);
+    blInput.value = nf({ maximumFractionDigits: 2 }).format(state.bl);
+    $('volCap').textContent = '';
+    buildCalendar();
+    store('fxcalc-lang', state.lang);
+    render();
+  }
+
+  /* ---------- inputs ---------- */
+  function onVolumeInput() {
+    var el = volInput, raw = el.value, pos = el.selectionStart || raw.length;
+    var before = raw.slice(0, pos).replace(/\D/g, '').length;
+    var digits = raw.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 9);
+    var n = digits ? parseInt(digits, 10) : NaN, capped = false;
+    if (n > CONFIG.volumeMax) { n = CONFIG.volumeMax; digits = String(n); capped = true; }
+    el.value = digits ? group(n) : '';
+    var i = 0, c = 0;
+    while (i < el.value.length && c < before) { if (/\d/.test(el.value[i])) c++; i++; }
+    if (document.activeElement === el) { try { el.setSelectionRange(i, i); } catch (e) {} }
+    state.empty = !digits || !(n > 0);
+    state.volume = state.empty ? 0 : n;
+    $('volCap').textContent = capped ? t('capHint', { max: money(CONFIG.volumeMax) }) : '';
+    render();
+  }
+  function setVolume(v) {
+    state.volume = v; state.empty = false;
+    volInput.value = group(v);
+    $('volCap').textContent = '';
+    render();
+  }
+  function onBlinkaInput() {
+    var raw = String(blInput.value).replace(',', '.');
+    var n = /-/.test(raw) ? 0 : parseFloat(raw.replace(/[^\d.]/g, ''));
+    state.bl = isFinite(n) ? clamp(n, 0, 100) : 0;
+    render();
+  }
+
+  /* ---------- share ---------- */
+  var toastTimer;
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+  function share() {
+    var r = calc(state.empty ? 0 : state.volume, state.fee, state.bl);
+    var text = r.yearly > 0 ? t('shareText', { yearly: money(r.yearly) }) : t('shareTextZero');
+    var url = location.protocol.indexOf('http') === 0 ? location.origin + location.pathname + (state.lang === 'es' ? '?lang=es' : '') : '';
+    if (navigator.share && url) {
+      navigator.share({ title: L().shareTitle, text: text, url: url }).catch(function () {});
+      return;
+    }
+    var full = text + (url ? ' ' + url : '');
+    var fallback = function () {
+      var ta = document.createElement('textarea');
+      ta.value = full; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      toast(ok ? L().copied : L().copyFail);
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(full).then(function () { toast(L().copied); }, fallback);
+    else fallback();
+  }
+
+  /* ---------- boot ---------- */
+  CONFIG.chips.forEach(function (v) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.dataset.v = v;
+    b.addEventListener('click', function () { setVolume(v); });
+    chipsEl.appendChild(b);
+  });
+  $('ctaBtn').href = CONFIG.ctaUrl;
+  feeInput.value = CONFIG.fee;
+  buildGrid();
+
+  volInput.addEventListener('input', onVolumeInput);
+  volInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') volInput.blur(); });
+  volRange.addEventListener('input', function () { rangeDriven = true; setVolume(pos2vol(+volRange.value)); rangeDriven = false; });
+  volRange.addEventListener('keydown', function (e) {
+    var dir = (e.key === 'ArrowRight' || e.key === 'ArrowUp') ? 1 : (e.key === 'ArrowLeft' || e.key === 'ArrowDown') ? -1 : 0;
+    if (!dir) return;
+    e.preventDefault();
+    var cur = state.empty ? 0 : state.volume, p = vol2pos(cur), v = cur;
+    for (var guard = 0; v === cur && guard < 1001; guard++) { p = clamp(p + dir, 0, 1000); v = pos2vol(p); if (p === 0 || p === 1000) break; }
+    if (v !== cur) setVolume(v);
+  });
+  feeInput.addEventListener('input', function () { var n = parseFloat(feeInput.value); state.fee = isFinite(n) ? n : CONFIG.fee; render(); });
+  blInput.addEventListener('input', onBlinkaInput);
+  blInput.addEventListener('blur', function () { blInput.value = nf({ maximumFractionDigits: 2 }).format(state.bl); });
+  [].forEach.call(document.querySelectorAll('[data-lang]'), function (b) {
+    b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang')); });
+  });
+  $('share').addEventListener('click', share);
+
+  // reveal the calendar and grid fills the first time they scroll into view
+  if (!reduced && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var key = en.target.getAttribute('data-reveal');
+        revealed[key] = true; revealing[key] = true;
+        io.unobserve(en.target);
+        render();
+        setTimeout(function () { revealing[key] = false; }, 1200);
+      });
+    }, { threshold: 0.45 });
+    [].forEach.call(document.querySelectorAll('[data-reveal]'), function (el) { io.observe(el); });
+  } else { revealed.cal = revealed.grid = true; }
+
+  var qs = (location.search.match(/[?&]lang=(en|es)/) || [])[1];
+  applyLang(qs || load('fxcalc-lang') || CONFIG.defaultLang);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
